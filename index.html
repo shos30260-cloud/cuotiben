@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="错题本">
+<meta name="theme-color" content="#fbfaf6">
+<title>网测错题本</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm study notebook, focused and tidy
+   IDEA: an exam workbook margin marked with a red pen and a blue pen
+   PICTURE: the two pen columns of page-number cards are the picture
+   COLOUR and TYPE: paper white, red pen, blue pen; ZCOOL XiaoWei titles + Noto Sans SC
+   LAYOUT: tabs of tests on top, bank header, two columns side by side, stacked on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#fbfaf6,#141318);--paper:light-dark(#fffefa,#1c1f26);--ink:light-dark(#1c2130,#ebe9e3);
+--mute:light-dark(#6a6e79,#9b9ea8);--line:light-dark(#e3dfd2,#2d313b);--grid:light-dark(#eeeadf,#1f222a);
+--red:light-dark(#7353c9,#cbbdfb);--redf:light-dark(#bba6f7,#9d86e8);--redbg:light-dark(#f7f3ff,#241d36);--redt:#2a1a5e;
+--blue:light-dark(#2477a8,#a8dcf7);--bluef:light-dark(#9fd8f5,#6cbfe8);--bluebg:light-dark(#eef8fd,#11263a);--bluet:#0c3550;
+--green:light-dark(#5a9a00,#eaff9a);--greenf:light-dark(#e2ff75,#d9ff5e);--greenbg:light-dark(#f8ffdc,#2c3a13);--greent:#2f4a00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--redf);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,14px) 80px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 20px;margin-bottom:18px}
+h1{font:400 clamp(32px,5vw,46px)/1.05 "ZCOOL XiaoWei",serif;margin:0}
+mark{padding:1px 6px;border-radius:5px;font-weight:700}mark.mr{background:var(--redf);color:var(--redt)}mark.mb{background:var(--bluef);color:var(--bluet)}mark.mg{background:var(--greenf);color:var(--greent)}
+.sub{margin:6px 0 0;color:var(--mute);font-size:15px}
+.topr{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.bk{display:inline-flex;align-items:center;cursor:pointer;min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:14px}
+#inst{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);font-weight:700;font-size:14px}#inst[hidden]{display:none}
+.sync{font-size:13px;color:var(--mute);white-space:nowrap}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.tab{flex:none;display:flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--paper);font-weight:500}
+.tab.on{border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
+.tab .tc{display:flex;gap:4px;font-size:13px;font-weight:700}
+.tab .tc i{font-style:normal;min-width:24px;text-align:center;border-radius:8px;padding:0 6px}
+.tab .tc .r{background:var(--redf);color:var(--redt)}.tab .tc .bl{background:var(--bluef);color:var(--bluet)}
+.tab.add{border-style:dashed;color:var(--mute)}
+.note-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:6px 0 12px;font-size:14px;color:var(--mute)}
+.note-bar button{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:4px 10px;min-height:34px}
+.bank{background:var(--paper);border:1.5px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px);box-shadow:0 10px 30px -18px rgba(0,0,0,.35)}
+.bhead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:18px}
+#bname{font:400 clamp(26px,3.6vw,36px)/1.1 "ZCOOL XiaoWei",serif;border:0;border-bottom:2px dashed transparent;background:none;padding:2px 0;width:min(100%,12em)}
+#bname:hover,#bname:focus{border-bottom-color:var(--line);outline:none}
+.stats{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);flex:1}
+.stats b{color:var(--ink);font-size:17px}
+.tools{display:flex;gap:8px;align-items:center}
+.tools select,.tools button{min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 10px;font-size:14px}
+.tools .danger{color:var(--red)}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,24px)}
+.col{border-radius:14px;padding:14px;background:var(--cbg);border-top:6px solid var(--cf)}
+.col.red{--cc:var(--red);--cf:var(--redf);--ct:var(--redt);--cbg:var(--redbg)}.col.blue{--cc:var(--blue);--cf:var(--bluef);--ct:var(--bluet);--cbg:var(--bluebg)}
+.col h2{margin:0;display:flex;align-items:baseline;gap:10px;font:400 26px/1.1 "ZCOOL XiaoWei",serif;color:var(--cc)}
+.col h2 small{font:500 14px "Noto Sans SC",sans-serif;color:var(--mute)}
+.col header p{margin:2px 0 10px;font-size:14px;color:var(--mute)}
+.addf{display:flex;gap:8px;margin-bottom:12px}
+.addf input{flex:1;min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:0 12px;background:var(--paper)}
+.addf input:focus{border-color:var(--cf);outline:none}
+.addf button{min-height:44px;padding:0 16px;border:0;border-radius:10px;background:var(--cf);color:var(--ct);font-weight:700;white-space:nowrap}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.card{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--paper);border-radius:12px;padding:10px 12px;border-left:5px solid var(--cf)}
+.pg{font:700 26px/1 "Noto Sans SC",sans-serif;color:var(--cc);min-width:2.4em;white-space:nowrap}
+.pg small{font-size:13px;font-weight:500;margin-right:1px}
+.cnt{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.cnt b{font-size:18px;color:var(--ink);display:inline-block}
+.cnt b.bump{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.5)}}
+@media (prefers-reduced-motion:reduce){.cnt b.bump{animation:none}}
+.dots{display:inline-flex;gap:3px}
+.dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--cf);display:block}
+.dots i.f{background:var(--cf)}
+.dots em{font-style:normal;font-size:12px;color:var(--cc);font-weight:700}
+.note{width:100%;border:0;border-bottom:1px dashed var(--line);background:none;font-size:14px;padding:3px 0;margin-top:2px}
+.note:focus{outline:none;border-bottom-color:var(--cc)}
+.last{font-size:12px;color:var(--mute);margin-top:2px}
+.act{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.plus{width:52px;height:44px;border-radius:10px;border:2px solid var(--cf);background:var(--cbg);color:var(--cc);font-weight:700;font-size:16px}
+.plus:active{background:var(--cf);color:var(--ct)}
+.small{display:flex;gap:2px}
+.small button{border:0;background:none;color:var(--mute);font-size:13px;padding:4px 6px;min-height:30px;border-radius:6px;white-space:nowrap}
+.small button:hover{background:var(--bg);color:var(--ink)}
+.card.done{--cc:var(--green);--cf:var(--greenf);--ct:var(--greent);background:var(--greenbg)}
+.card.cele{animation:jump .7s cubic-bezier(.3,1.6,.5,1)}
+.card.cele .badge{animation:badge .5s .25s both cubic-bezier(.3,1.8,.5,1)}
+@keyframes jump{0%{transform:none;background:var(--paper);box-shadow:0 0 0 0 var(--greenf)}35%{transform:translateY(-10px) scale(1.04);box-shadow:0 0 0 6px var(--greenf)}65%{transform:translateY(2px) scale(.99)}100%{transform:none;background:var(--greenbg);box-shadow:0 0 0 0 transparent}}
+@keyframes badge{0%{transform:scale(0)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.card.cele,.card.cele .badge{animation:none}}
+.badge{font-size:12px;font-weight:700;color:var(--ct);background:var(--cf);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.hide{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:40px;white-space:nowrap}.hide input{width:18px;height:18px;accent-color:var(--ink)}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:22px 8px;border:1.5px dashed var(--line);border-radius:12px;background:var(--paper)}
+.none{text-align:center;padding:60px 20px;color:var(--mute)}
+.none button{margin-top:12px;min-height:44px;padding:0 20px;border-radius:10px;border:0;background:var(--ink);color:var(--paper);font-weight:700}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-size:14px;transition:transform .25s;display:flex;gap:12px;align-items:center;max-width:calc(100vw - 28px);z-index:9}
+#toast.show{transform:translate(-50%,0)}
+#toast button{border:0;background:none;color:inherit;text-decoration:underline;font-weight:700;min-height:32px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}.bhead{gap:8px}.tools{width:100%}.tools select{flex:1}}
+@media(max-width:400px){.card{grid-template-columns:minmax(0,1fr) auto}.pg{grid-column:1/-1;font-size:22px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div><h1>网测错题本</h1>
+    <p class="sub"><mark class="mr">紫色</mark> 记做错的题，<mark class="mb">天蓝色</mark> 记没错但易混淆的题，<mark class="mg">绿色</mark> 是已掌握；每复习一遍点一次 +1，满 3 遍算已掌握。</p></div>
+    <div class="topr"><button class="bk" id="exp">备份数据</button><label class="bk">恢复备份<input type="file" id="imp" accept=".json,application/json" hidden></label><div class="sync" id="sync">数据保存在本机</div></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div id="sampleBar"></div>
+  <main id="main"></main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nid=()=>Math.random().toString(36).slice(2,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const KEY='wangce-cuoti-v1';
+const GOAL=3;
+const it=(t,p,n,c,last)=>({id:nid(),t,p,n,c,last});
+const sample=()=>({sample:true,cur:'b1',sort:'page',updated:0,banks:[
+  {id:'b1',name:'北森',items:[it('red','12','图形推理·旋转规律',2,'2026-12-01'),it('red','27','数字推理·隔项',0,''),it('red','41','言语·主旨',1,'2026-11-28'),it('blue','18','表格计算·增长率',1,'2026-11-30'),it('blue','33','逻辑·假言命题',0,'')]},
+  {id:'b2',name:'SHL',items:[it('red','8','图表·单位换算',3,'2026-12-02'),it('blue','15','归纳推理',0,'')]}]});
+const valid=o=>o&&Array.isArray(o.banks);
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+if(!valid(S))S=sample();
+
+let ref=null,writing=false,again=false,timer=null,bumpId=null,celeId=null,undoSnap=null,toT=null;
+const setSync=t=>{$('#sync').textContent=t};
+function save(){
+  S.updated=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+async function push(){
+  if(!ref)return;
+  if(writing){again=true;return}
+  writing=true;setSync('保存中…');
+  try{await ref.set({state:JSON.stringify(S)});setSync('已保存到云端')}
+  catch(e){setSync('云端保存失败，已存在本机')}
+  writing=false;
+  if(again){again=false;push()}
+}
+function mut(){S.sample=false;save();render()}
+
+const bank=()=>S.banks.find(b=>b.id===S.cur)||S.banks[0];
+const cnt=(b,t)=>b.items.filter(i=>i.t===t).length;
+const num=p=>{const m=/^\d+/.exec(p);return m?+m[0]:1e9};
+function cmp(a,b){
+  if(S.sort==='count'&&a.c!==b.c)return a.c-b.c;
+  if(S.sort==='recent')return (a.last||'').localeCompare(b.last||'')||num(a.p)-num(b.p);
+  return num(a.p)-num(b.p)||String(a.p).localeCompare(String(b.p));
+}
+function dots(c){
+  const n=Math.min(c,GOAL);let h='';
+  for(let k=0;k<GOAL;k++)h+=`<i class="${k<n?'f':''}"></i>`;
+  return h+(c>GOAL?`<em>+${c-GOAL}</em>`:'');
+}
+function card(i){
+  const done=i.c>=GOAL;
+  return `<li class="card${done?' done':''}${i.id===celeId?' cele':''}" data-id="${esc(i.id)}">
+  <div class="pg"><small>P.</small>${esc(i.p)}</div>
+  <div><div class="cnt">巩固 <b class="${i.id===bumpId?'bump':''}">${i.c}</b> 遍 <span class="dots">${dots(i.c)}</span>${done?'<span class="badge">已掌握</span>':''}</div>
+  <input class="note" data-note="${esc(i.id)}" value="${esc(i.n)}" placeholder="备注（题型 / 错因）" aria-label="备注">
+  ${i.last?`<div class="last">上次巩固 ${esc(i.last.slice(5).replace('-','/'))}</div>`:''}</div>
+  <div class="act"><button class="plus" data-a="plus" aria-label="巩固一遍">+1</button>
+  <div class="small"><button data-a="minus" title="减一遍">−1</button><button data-a="move" title="移到另一栏">${i.t==='red'?'移到易混':'移到错误'}</button><button data-a="del" title="删除">删除</button></div></div></li>`;
+}
+function col(b,t){
+  const all=b.items.filter(i=>i.t===t),items=all.filter(i=>!S.hideDone||i.c<GOAL).sort(cmp),md=all.length-all.filter(i=>i.c<GOAL).length;
+  const red=t==='red';
+  return `<section class="col ${t}"><header><h2>${red?'错误':'易混淆'}<small>${all.length} 题 · 已掌握 ${md}</small></h2>
+  <p>${red?'做错了的题':'没做错，但容易混淆的题'}</p></header>
+  <form class="addf" data-t="${t}"><input name="p" placeholder="页码，如 12, 15, 20-22" autocomplete="off" aria-label="${red?'错误题':'易混淆题'}页码"><button>添加</button></form>
+  <ul>${items.map(card).join('')||`<li class="empty">${all.length?'这一栏的题都已掌握 🎉':`还没有${red?'错题':'易混淆的题'}，在上面输入页码添加`}</li>`}</ul></section>`;
+}
+function render(){
+  const b=bank();if(b)S.cur=b.id;
+  $('#tabs').innerHTML=S.banks.map(x=>`<button class="tab ${x.id===S.cur?'on':''}" data-tab="${esc(x.id)}">${esc(x.name)}<span class="tc"><i class="r">${cnt(x,'red')}</i><i class="bl">${cnt(x,'blue')}</i></span></button>`).join('')+'<button class="tab add" data-newbank>＋ 新建网测</button>';
+  $('#sampleBar').innerHTML=S.sample?'<div class="note-bar">现在显示的是示例数据，可以直接在上面改，或者 <button data-clear>清空示例，从头开始</button></div>':'';
+  if(!b){$('#main').innerHTML='<div class="bank none">还没有网测题库。<br><button data-newbank>＋ 新建第一个网测</button></div>';return}
+  const total=b.items.reduce((s,i)=>s+i.c,0),zero=b.items.filter(i=>!i.c).length,mastered=b.items.filter(i=>i.c>=GOAL).length;
+  $('#main').innerHTML=`<div class="bank"><div class="bhead">
+  <input id="bname" value="${esc(b.name)}" aria-label="网测名称" title="点击改名">
+  <div class="stats"><span>错误 <b style="color:var(--red)">${cnt(b,'red')}</b></span><span>易混淆 <b style="color:var(--blue)">${cnt(b,'blue')}</b></span><span>已掌握 <b style="color:var(--green)">${mastered}</b>/${b.items.length}</span><span>累计巩固 <b>${total}</b> 遍</span><span>还没巩固 <b>${zero}</b> 题</span></div>
+  <div class="tools"><label class="hide"><input type="checkbox" id="hideDone" ${S.hideDone?'checked':''}>隐藏已掌握</label><select id="sort" aria-label="排序"><option value="page">按页码</option><option value="count">巩固次数少的在前</option><option value="recent">最久没巩固的在前</option></select>
+  <button class="danger" data-delbank>删除此网测</button></div></div>
+  <div class="cols">${col(b,'red')}${col(b,'blue')}</div></div>`;
+  $('#sort').value=S.sort||'page';
+  bumpId=null;celeId=null;
+}
+function toast(msg,snap){
+  const t=$('#toast');undoSnap=snap||null;
+  t.innerHTML=`<span>${esc(msg)}</span>`+(snap?'<button data-undo>撤销</button>':'');
+  t.classList.add('show');clearTimeout(toT);toT=setTimeout(()=>t.classList.remove('show'),snap?6000:2200);
+}
+function parsePages(s){
+  const out=[];
+  for(const tok of s.split(/[\s,，、;；]+/).filter(Boolean)){
+    const m=/^(\d+)[-~～—](\d+)$/.exec(tok);
+    if(m&&+m[2]>+m[1]&&+m[2]-+m[1]<=60){for(let k=+m[1];k<=+m[2];k++)out.push(String(k))}
+    else out.push(tok.replace(/^[pP]\.?/,'').slice(0,20));
+  }
+  return [...new Set(out)].filter(Boolean);
+}
+
+document.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;
+  const b=bank();
+  if(el.dataset.tab){S.cur=el.dataset.tab;save();render();return}
+  if(el.hasAttribute('data-newbank')){
+    const id=nid();S.banks.push({id,name:'新网测',items:[]});S.cur=id;mut();
+    const n=$('#bname');if(n){n.focus();n.select()}return}
+  if(el.hasAttribute('data-clear')){const snap=JSON.stringify(S);S.banks=[];S.cur=null;mut();toast('示例已清空',snap);return}
+  if(el.hasAttribute('data-undo')){if(undoSnap){S=JSON.parse(undoSnap);save();render()}$('#toast').classList.remove('show');undoSnap=null;return}
+  if(el.hasAttribute('data-delbank')&&b){const snap=JSON.stringify(S);S.banks=S.banks.filter(x=>x!==b);S.cur=S.banks[0]?.id||null;mut();toast(`已删除「${b.name}」`,snap);return}
+  const a=el.dataset.a;if(!a||!b)return;
+  const id=el.closest('.card')?.dataset.id;const i=b.items.find(x=>x.id===id);if(!i)return;
+  if(a==='plus'){i.c++;i.last=today();bumpId=i.id;if(i.c===GOAL)celeId=i.id;mut();if(i.c===GOAL)toast(`P.${i.p} 巩固满 ${GOAL} 遍，已掌握！`)}
+  else if(a==='minus'){if(i.c>0){i.c--;mut()}}
+  else if(a==='move'){i.t=i.t==='red'?'blue':'red';mut();toast(`P.${i.p} 已移到${i.t==='red'?'错误':'易混淆'}`)}
+  else if(a==='del'){const snap=JSON.stringify(S);b.items=b.items.filter(x=>x!==i);mut();toast(`已删除 P.${i.p}`,snap)}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target.closest('.addf');if(!f)return;e.preventDefault();
+  const b=bank();if(!b)return;const t=f.dataset.t;
+  const pages=parsePages(f.p.value);if(!pages.length){f.p.focus();return}
+  const have=new Set(b.items.filter(i=>i.t===t).map(i=>i.p));
+  const add=pages.filter(p=>!have.has(p)),dup=pages.filter(p=>have.has(p));
+  add.forEach(p=>b.items.push(it(t,p,'',0,'')));
+  mut();
+  const nf=document.querySelector(`.addf[data-t="${t}"] input`);if(nf)nf.focus();
+  toast((add.length?`已添加 ${add.length} 题`:'')+(dup.length?`${add.length?'，':''}P.${dup.join('、')} 已在本栏`:''));
+});
+document.addEventListener('change',e=>{
+  const el=e.target,b=bank();if(!b)return;
+  if(el.id==='bname'){b.name=el.value.trim().slice(0,30)||'未命名网测';mut()}
+  else if(el.id==='hideDone'){S.hideDone=el.checked;save();render()}
+  else if(el.id==='sort'){S.sort=el.value;save();render()}
+  else if(el.dataset.note){const i=b.items.find(x=>x.id===el.dataset.note);if(i){i.n=el.value.slice(0,200);S.sample=false;save()}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bname')e.target.blur()});
+
+render();
+$('#exp').onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='错题本备份-'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  toast('备份文件已下载');
+};
+$('#imp').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const o=JSON.parse(await f.text());if(!valid(o))throw 0;const snap=JSON.stringify(S);S=o;save();render();toast('已恢复备份',snap)}
+  catch(err){toast('这个文件不是错题本的备份')}
+  e.target.value='';
+};
+}
+</script>
+</body>
+</html>
